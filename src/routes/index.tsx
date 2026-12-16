@@ -1,16 +1,18 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowRight, Play, FileText, X } from "lucide-react";
+import { ArrowRight, ArrowUp, FileText, FolderOpen, Plus, Search, Workflow } from "lucide-react";
 import { toast } from "sonner";
 import { LogoMark } from "@/components/Logo";
+import { useProject } from "@/components/ProjectContext";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Dialogram — Talk it through. We'll draw the system." },
-      { name: "description", content: "Paste or speak a client interview. Dialogram turns it into user stories, use-case and class diagrams." },
+      { name: "description", content: "Turn client interviews into user stories, use-case diagrams, and class diagrams with Dialogram." },
       { property: "og:title", content: "Dialogram — Talk it through." },
-      { property: "og:description", content: "Interviews in, traceable UML diagrams out." },
+      { property: "og:description", content: "Turn conversations into clear system diagrams." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -18,159 +20,136 @@ export const Route = createFileRoute("/")({
   component: Landing,
 });
 
-const transcript = [
-  { who: "CLIENT", t: "00:01", text: "So, we're building a campus food delivery app for our university." },
-  { who: "CLIENT", t: "00:12", text: "Students should be able to order food from nearby restaurants and get it delivered to their dorms or common areas." },
-  { who: "ANALYST", t: "00:28", text: "Mostly students, but we also want to support faculty and staff." },
-  { who: "CLIENT", t: "00:42", text: "It should be fast, reliable and easy to use especially during busy hours.", hl: true },
-  { who: "ANALYST", t: "01:10", text: "Got it. Should we include different cuisines and a rating system?" },
-];
+const RECENT_PROJECT = "Campus Food Delivery - Interview 2";
 
 function Landing() {
-  const [demo, setDemo] = useState(false);
-  const scroll = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  const navigate = useNavigate();
+  const { setTranscript } = useProject();
+  const [text, setText] = useState("");
+  const [query, setQuery] = useState("");
+  const hasRecentProject = RECENT_PROJECT.toLowerCase().includes(query.toLowerCase());
+
+  const startNewProject = () => {
+    setTranscript("");
+    setText("");
+  };
+
+  const continueToWorkspace = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!text.trim()) {
+      toast.error("Paste a conversation first");
+      return;
+    }
+    setTranscript(text.trim());
+    navigate({ to: "/app" });
+  };
+
+  const projectLink = (
+    <Link to="/results" className="flex min-w-0 items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm hover:bg-accent">
+      <FileText className="h-4 w-4 shrink-0 text-primary" />
+      <span className="min-w-0 truncate">{RECENT_PROJECT}</span>
+    </Link>
+  );
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-        <Link to="/" className="flex items-center gap-3">
-          <LogoMark className="h-9 w-9" />
-          <span className="font-serif text-2xl font-semibold">Dialogram</span>
+    <div className="flex min-h-screen bg-background text-foreground">
+      <aside className="hidden h-screen w-72 shrink-0 flex-col border-r border-sidebar-border bg-sidebar p-4 lg:flex">
+        <Link to="/" className="flex items-center gap-3 px-1 py-1.5">
+          <LogoMark className="h-8 w-8" />
+          <span className="font-serif text-xl font-semibold">Dialogram</span>
         </Link>
-        <nav className="hidden gap-8 text-sm text-muted-foreground md:flex">
-          {([["How it works", "how"], ["Features", "features"], ["Pricing", "pricing"], ["FAQ", "faq"]] as const).map(([l, id]) => (
-            <button key={id} onClick={() => scroll(id)} className="transition-colors hover:text-foreground">{l}</button>
-          ))}
-        </nav>
-        <div className="flex items-center gap-5 text-sm">
-          <Link to="/app" className="text-muted-foreground hover:text-foreground">Log in</Link>
-          <Link to="/app" className="rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground hover:bg-primary/90">Start free</Link>
-        </div>
-      </header>
 
-      <section className="mx-auto max-w-4xl px-6 pt-16 text-center">
-        <h1 className="font-serif text-5xl font-semibold leading-[1.05] tracking-tight md:text-7xl">
-          Talk it through.<br />We'll draw the system.
-        </h1>
-        <p className="mx-auto mt-8 max-w-xl text-muted-foreground">
-          Paste or speak your client interview. Dialogram turns it into user stories, use-case diagrams and class diagrams, each one linked to the sentence it came from.
-        </p>
-        <div className="mt-8 flex justify-center gap-3">
-          <Link to="/app" className="inline-flex items-center gap-2 rounded-md bg-primary px-6 py-2.5 font-medium text-primary-foreground hover:bg-primary/90">
-            Try it free <ArrowRight className="h-4 w-4" />
+        <Button asChild className="mt-6 w-full justify-start gap-3">
+          <Link to="/app" onClick={startNewProject}><Plus className="h-4 w-4" />New project</Link>
+        </Button>
+
+        <label className="mt-4 flex items-center gap-2 rounded-md border border-border px-3 py-2">
+          <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <input
+            aria-label="Search recent projects"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search projects..."
+            className="min-w-0 w-full bg-transparent text-xs outline-none placeholder:text-muted-foreground"
+          />
+        </label>
+
+        <div className="mt-7">
+          <p className="mb-2 px-3 text-xs font-medium text-muted-foreground">Recent</p>
+          {hasRecentProject ? projectLink : <p className="px-3 py-2 text-xs text-muted-foreground">No matching projects</p>}
+        </div>
+
+        <div className="mt-auto border-t border-border pt-4">
+          <p className="px-3 text-xs text-muted-foreground">Example project</p>
+          <Button asChild variant="ghost" className="mt-2 h-auto w-full justify-start gap-3 px-3 py-2 text-sm">
+            <Link to="/results"><FolderOpen className="h-4 w-4" />Open example results<ArrowRight className="ml-auto h-4 w-4" /></Link>
+          </Button>
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-16 items-center justify-between border-b border-border px-4 lg:border-0 lg:px-8">
+          <Link to="/" className="flex items-center gap-2 lg:hidden">
+            <LogoMark className="h-8 w-8" />
+            <span className="font-serif text-xl font-semibold">Dialogram</span>
           </Link>
-          <button onClick={() => setDemo(true)} className="inline-flex items-center gap-2 rounded-md border border-border px-6 py-2.5 hover:bg-accent">
-            <Play className="h-4 w-4 fill-current" /> Watch 60-sec demo
-          </button>
-        </div>
-        <p className="mt-5 font-mono text-xs text-muted-foreground">English + Urdu · Exports to PlantUML, Mermaid, PNG</p>
-      </section>
+          <div className="hidden lg:block" />
+          <Button asChild variant="outline" size="sm">
+            <Link to="/app" onClick={startNewProject}>Open workspace<ArrowRight className="ml-2 h-4 w-4" /></Link>
+          </Button>
+        </header>
 
-      <section id="how" className="mx-auto mt-16 max-w-5xl px-6">
-        <div className="grid gap-4 rounded-2xl border border-border bg-card p-5 md:grid-cols-2">
-          <div className="rounded-lg border border-border p-4">
-            <span className="rounded border border-primary px-2 py-0.5 font-mono text-[10px] text-primary">TRANSCRIPT</span>
-            <div className="mt-3 divide-y divide-border font-mono text-xs">
-              {transcript.map((r, i) => (
-                <div key={i} className="flex gap-4 py-2.5">
-                  <span className="w-14 shrink-0">{r.who}</span>
-                  <span className="shrink-0 text-muted-foreground">{r.t}</span>
-                  <span className={r.hl ? "bg-primary/80 px-1 text-primary-foreground" : ""}>{r.text}</span>
-                </div>
-              ))}
+        <main className="relative flex flex-1 flex-col items-center px-5 pb-6">
+          <section className="flex w-full max-w-3xl flex-1 flex-col justify-center pb-14 pt-8">
+            <div className="mb-7 text-center">
+              <h1 className="font-serif text-4xl font-semibold leading-tight sm:text-5xl">What would you like to map today?</h1>
+              <p className="mx-auto mt-4 max-w-xl text-sm text-muted-foreground sm:text-base">
+                Talk it through. We’ll draw the system.
+              </p>
             </div>
-          </div>
-          <div className="relative rounded-lg border border-border p-4">
-            <div className="flex items-start gap-2">
-              <FileText className="h-5 w-5" />
-              <div>
-                <p className="text-sm font-semibold">Use Case Diagram</p>
-                <p className="text-xs text-muted-foreground">Main actors and core use cases.</p>
+
+            <form onSubmit={continueToWorkspace} className="rounded-lg border border-border bg-card p-3">
+              <textarea
+                aria-label="Interview transcript"
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+                rows={3}
+                placeholder="Paste a client interview or project notes..."
+                className="min-h-28 w-full resize-none bg-transparent px-2 py-2 text-sm leading-6 outline-none placeholder:text-muted-foreground"
+              />
+              <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
+                <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                  <Workflow className="h-4 w-4" />Stories <span aria-hidden="true">·</span> Use-case <span aria-hidden="true">·</span> Class diagrams
+                </span>
+                <Button type="submit" size="icon" aria-label="Continue to workspace" className="shrink-0 rounded-full">
+                  <ArrowUp className="h-4 w-4" />
+                </Button>
               </div>
+            </form>
+
+            <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
+              <span>User stories</span>
+              <span>Use-case diagrams</span>
+              <span>Class diagrams</span>
             </div>
-            <UseCaseSvg />
-            <Link to="/app" className="absolute bottom-3 right-3 rounded border border-primary px-2 py-1 text-xs text-primary hover:bg-primary/10">Open diagram</Link>
-          </div>
-        </div>
-      </section>
+          </section>
 
-      <section id="features" className="mx-auto mt-28 grid max-w-5xl gap-6 px-6 md:grid-cols-3">
-        {[["User stories", "Every requirement becomes an “As a… I want… so that…” story."], ["UML diagrams", "Use-case and class diagrams generated automatically."], ["Traceability", "Each element links back to the sentence it came from."]].map(([h, p]) => (
-          <div key={h} className="rounded-xl border border-border bg-card p-6">
-            <h3 className="font-serif text-xl">{h}</h3>
-            <p className="mt-2 text-sm text-muted-foreground">{p}</p>
-          </div>
-        ))}
-      </section>
-
-      <section id="pricing" className="mx-auto mt-28 max-w-5xl px-6 text-center">
-        <h2 className="font-serif text-4xl">Pricing</h2>
-        <div className="mt-8 grid gap-6 md:grid-cols-2">
-          {[["Free", "$0", "5 projects / month"], ["Pro", "$12", "Unlimited projects & exports"]].map(([n, p, d]) => (
-            <div key={n} className="rounded-xl border border-border bg-card p-8">
-              <p className="text-muted-foreground">{n}</p>
-              <p className="mt-2 font-serif text-4xl">{p}</p>
-              <p className="mt-2 text-sm text-muted-foreground">{d}</p>
-              <Link to="/app" className="mt-6 inline-block rounded-md bg-primary px-5 py-2 text-sm text-primary-foreground">Get started</Link>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="faq" className="mx-auto mt-28 max-w-3xl px-6 pb-24">
-        <h2 className="text-center font-serif text-4xl">FAQ</h2>
-        {[["Which languages are supported?", "English and Urdu."], ["What formats can I export?", "PlantUML, Mermaid and PNG."], ["Can I upload audio?", "Yes — .mp3 and .wav files are transcribed."]].map(([q, a]) => (
-          <details key={q} className="mt-4 rounded-lg border border-border bg-card p-4">
-            <summary className="cursor-pointer font-medium">{q}</summary>
-            <p className="mt-2 text-sm text-muted-foreground">{a}</p>
-          </details>
-        ))}
-      </section>
-
-      {demo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-6" onClick={() => setDemo(false)}>
-          <div className="relative w-full max-w-2xl rounded-xl border border-border bg-card p-10 text-center" onClick={(e) => e.stopPropagation()}>
-            <button onClick={() => setDemo(false)} className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"><X className="h-5 w-5" /></button>
-            <div className="flex aspect-video items-center justify-center rounded-lg bg-muted">
-              <button onClick={() => toast("Demo video coming soon")}><Play className="h-14 w-14 text-primary" /></button>
+          <div className="w-full max-w-3xl border-t border-border pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-card px-4 py-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <FileText className="h-4 w-4 shrink-0 text-primary" />
+                <div className="min-w-0">
+                  <p className="text-xs text-muted-foreground">Example results</p>
+                  <p className="truncate text-sm">{RECENT_PROJECT}</p>
+                </div>
+              </div>
+              <Button asChild variant="ghost" size="sm" className="shrink-0">
+                <Link to="/results">View results<ArrowRight className="ml-2 h-4 w-4" /></Link>
+              </Button>
             </div>
           </div>
-        </div>
-      )}
+        </main>
+      </div>
     </div>
-  );
-}
-
-function UseCaseSvg() {
-  const E = ({ x, y, l }: { x: number; y: number; l: string }) => (
-    <g>
-      <ellipse cx={x} cy={y} rx="38" ry="14" className="fill-card stroke-foreground" />
-      <text x={x} y={y + 3} textAnchor="middle" className="fill-foreground" fontSize="8">{l}</text>
-    </g>
-  );
-  const Actor = ({ x, y, l }: { x: number; y: number; l: string }) => (
-    <g className="stroke-foreground" fill="none">
-      <circle cx={x} cy={y} r="6" />
-      <path d={`M${x} ${y + 6}v16M${x - 9} ${y + 12}h18M${x} ${y + 22}l-7 10M${x} ${y + 22}l7 10`} />
-      <text x={x} y={y + 44} textAnchor="middle" className="fill-foreground stroke-none" fontSize="8">{l}</text>
-    </g>
-  );
-  return (
-    <svg viewBox="0 0 400 200" className="mt-2 w-full">
-      <rect x="70" y="12" width="300" height="180" className="fill-none stroke-muted-foreground" strokeDasharray="4 3" />
-      <text x="220" y="26" textAnchor="middle" className="fill-foreground" fontSize="8">Campus Food Delivery System</text>
-      <Actor x={30} y={80} l="Customer" />
-      <Actor x={385} y={80} l="Admin" />
-      <g className="stroke-foreground"><path d="M40 85L110 52M40 90L115 90M40 95L110 126M40 100L115 160M375 95L300 140M375 90L300 98" /></g>
-      <path d="M150 52h80M220 140h60" className="stroke-muted-foreground" strokeDasharray="3 2" />
-      <path d="M150 112C200 120 200 92 155 92" className="fill-none stroke-muted-foreground" strokeDasharray="3 2" />
-      <E x={140} y={50} l="Browse Restaurants" />
-      <g><ellipse cx="140" cy="88" rx="38" ry="14" className="fill-card stroke-primary" strokeWidth="1.5" /><text x="140" y="91" textAnchor="middle" className="fill-foreground" fontSize="8">Place Order</text></g>
-      <E x={140} y={124} l="Track Delivery" />
-      <E x={140} y={160} l="View Order History" />
-      <E x={265} y={52} l="Make Payment" />
-      <E x={265} y={98} l="Manage Menu" />
-      <E x={300} y={145} l="Update Inventory" />
-    </svg>
   );
 }

@@ -30,18 +30,18 @@ type Project = { id: number; name: string; time: string; text: string };
 
 function Workspace() {
   const navigate = useNavigate();
-  const { setTranscript, setAnalysis } = useProject();
+  const { transcript, setTranscript, setAnalysis } = useProject();
   const [projects, setProjects] = useState<Project[]>([{ id: 1, name: "Campus Food Delivery - Interview 2", time: "2:14 PM", text: SAMPLE }]);
   const [active, setActive] = useState<number | null>(1);
   const [q, setQ] = useState("");
-  const [text, setText] = useState("");
+  const [text, setText] = useState(transcript);
   const lang = "English";
   const out = "Stories - Use Case";
   const [submitting, setSubmitting] = useState(false);
 
   const newProject = () => {
     const p = { id: Date.now(), name: `Untitled project ${projects.length + 1}`, time: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }), text: "" };
-    setProjects([p, ...projects]); setActive(p.id); setText("");
+    setProjects([p, ...projects]); setActive(p.id); setText(""); setTranscript("");
   };
   const submit = async () => {
     if (!text.trim()) { toast.error("Paste a transcript first"); return; }
