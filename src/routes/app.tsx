@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useRef, useState } from "react";
-import { Plus, Search, FileText, Paperclip, Mic, ChevronDown, ArrowRight, UploadCloud, Link2, Scan, UserCircle2, Settings } from "lucide-react";
+import { useState } from "react";
+import { Plus, Search, FileText, ArrowRight, UserCircle2, Settings } from "lucide-react";
 import { toast } from "sonner";
 import { LogoMark } from "@/components/Logo";
 import { useProject } from "@/components/ProjectContext";
@@ -35,11 +35,9 @@ function Workspace() {
   const [active, setActive] = useState<number | null>(1);
   const [q, setQ] = useState("");
   const [text, setText] = useState("");
-  const [lang, setLang] = useState("English");
-  const [out, setOut] = useState("Stories - Use Case");
-  const [rec, setRec] = useState(false);
+  const lang = "English";
+  const out = "Stories - Use Case";
   const [submitting, setSubmitting] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
 
   const newProject = () => {
     const p = { id: Date.now(), name: `Untitled project ${projects.length + 1}`, time: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }), text: "" };
@@ -59,8 +57,6 @@ function Workspace() {
       setSubmitting(false);
     }
   };
-
-  const ghost = "inline-flex items-center gap-2 rounded border border-border px-4 py-2 text-sm hover:bg-accent";
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
@@ -89,39 +85,12 @@ function Workspace() {
       <main className="flex flex-1 flex-col items-center px-8 pt-28">
         <h1 className="text-center font-serif text-4xl font-semibold leading-tight md:text-5xl">Paste the conversation.<br />We'll draw the system.</h1>
         <div className="mt-10 w-full max-w-3xl rounded-lg border border-border bg-card">
-          <div className="p-2"><span className="rounded border border-primary px-2 py-0.5 font-mono text-[10px] text-primary">TRANSCRIPT</span></div>
-          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={5} placeholder="Paste an interview transcript, type notes, or press the mic and just talk..." className="w-full resize-none bg-[repeating-linear-gradient(transparent,transparent_27px,var(--border)_28px)] bg-transparent px-3 font-mono text-sm leading-7 outline-none placeholder:text-muted-foreground" />
-          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border p-2">
-            <input ref={fileRef} type="file" accept=".txt,.docx,.mp3,.wav" hidden onChange={async (e) => {
-              const f = e.target.files?.[0]; if (!f) return;
-              if (f.name.endsWith(".txt")) setText(await f.text());
-              toast.success(`Uploaded ${f.name}`);
-            }} />
-            <button onClick={() => fileRef.current?.click()} className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground hover:text-foreground"><Paperclip className="h-4 w-4" />Upload .txt/.docx/.mp3/.wav</button>
-            <button onClick={() => { setRec(!rec); toast(rec ? "Recording stopped" : "Listening…"); }} className={`rounded-full border p-2 ${rec ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-accent"}`}><Mic className="h-4 w-4" /></button>
-            <Select label="Language" value={lang} options={["English", "Urdu"]} onChange={setLang} />
-            <Select label="Output" value={out} options={["Stories - Use Case", "Stories - Class", "Use Case Only", "Class Only"]} onChange={setOut} />
+          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={5} placeholder="Paste an interview transcript, type notes, or press the mic and just talk..." className="w-full resize-none bg-transparent px-3 py-3 font-mono text-sm leading-7 outline-none placeholder:text-muted-foreground" />
+          <div className="flex justify-end border-t border-border p-2">
             <Button onClick={submit} disabled={submitting} aria-label="Convert transcript" size="icon" className="rounded-full"><ArrowRight className="h-4 w-4" /></Button>
           </div>
         </div>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <button onClick={() => { setText(SAMPLE); toast("Sample interview loaded"); }} className={ghost}><FileText className="h-4 w-4" />Try a sample interview</button>
-          <button onClick={() => fileRef.current?.click()} className={ghost}><UploadCloud className="h-4 w-4" />Upload a Zoom recording</button>
-          <button onClick={() => toast("Google Meet import coming soon")} className={ghost}><Link2 className="h-4 w-4" />Import from Google Meet</button>
-          <Link to="/" hash="how" className={ghost}><Scan className="h-4 w-4" />See an example output</Link>
-        </div>
       </main>
     </div>
-  );
-}
-
-function Select({ label, value, options, onChange }: { label: string; value: string; options: string[]; onChange: (v: string) => void }) {
-  return (
-    <label className="relative flex items-center gap-2 rounded border border-border px-3 py-1.5 font-mono text-xs">
-      <span>{label}: {value}</span><ChevronDown className="h-4 w-4" />
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="absolute inset-0 cursor-pointer opacity-0">
-        {options.map((o) => <option key={o} className="bg-card">{o}</option>)}
-      </select>
-    </label>
   );
 }
