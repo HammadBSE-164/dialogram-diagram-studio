@@ -23,10 +23,17 @@ export function downloadDiagram(data: DiagramData) {
   const a = document.createElement('a'); a.href = url; a.download = 'dialogram-diagram.svg'; a.click(); URL.revokeObjectURL(url);
 }
 
-export function DiagramEditor({ kind, onClose }: { kind: DiagramKind; onClose: () => void }) {
+export function DiagramEditor({ kind, onClose, data, description, onSave }: {
+  kind: DiagramKind;
+  onClose: () => void;
+  data?: DiagramData;
+  description?: string;
+  onSave?: (kind: DiagramKind, data: DiagramData) => void;
+}) {
   const { diagrams, saveDiagram } = useProject();
-  const [nodes, setNodes, onNodesChange] = useNodesState<DiagramNode>(structuredClone(diagrams[kind].nodes));
-  const [edges, setEdges, onEdgesChange] = useEdgesState(structuredClone(diagrams[kind].edges));
+  const initial = data ?? diagrams[kind];
+  const [nodes, setNodes, onNodesChange] = useNodesState<DiagramNode>(structuredClone(initial.nodes));
+  const [edges, setEdges, onEdgesChange] = useEdgesState(structuredClone(initial.edges));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [past, setPast] = useState<DiagramData[]>([]);
   const [future, setFuture] = useState<DiagramData[]>([]);
@@ -53,7 +60,7 @@ export function DiagramEditor({ kind, onClose }: { kind: DiagramKind; onClose: (
     <DialogContent className="diagram-editor max-w-[1100px] w-[calc(100%-32px)] gap-0 overflow-hidden p-0">
       <header className="border-b border-border px-5 py-4 pr-12">
         <DialogTitle className="font-serif text-xl">Edit {kind === 'usecase' ? 'use case' : 'class'} diagram</DialogTitle>
-        <DialogDescription className="mt-1">Campus Food Delivery — Interview 2</DialogDescription>
+        <DialogDescription className="mt-1">{description ?? 'Campus Food Delivery — Interview 2'}</DialogDescription>
       </header>
       <div className="flex flex-wrap items-center gap-1 border-b border-border px-3 py-2">
         {kind === 'usecase' && <Button variant="outline" size="sm" onClick={() => addNode('actor')}><Plus />Actor</Button>}
@@ -62,7 +69,7 @@ export function DiagramEditor({ kind, onClose }: { kind: DiagramKind; onClose: (
         <Button title="Redo" aria-label="Redo" variant="ghost" size="icon" disabled={!future.length} onClick={redo}><Redo2 /></Button>
         <Button title="Delete selected" aria-label="Delete selected" variant="ghost" size="icon" onClick={remove}><Trash2 /></Button>
         <Button title="Download SVG" aria-label="Download SVG" variant="ghost" size="icon" onClick={() => downloadDiagram({ nodes, edges })}><Download /></Button>
-        <Button className="ml-auto" size="sm" onClick={() => { saveDiagram(kind, { nodes, edges }); onClose(); }}><Save />Save changes</Button>
+        <Button className="ml-auto" size="sm" onClick={() => { (onSave ?? saveDiagram)(kind, { nodes, edges }); onClose(); }}><Save />Save changes</Button>
       </div>
       <div className="editor-body flex h-[min(65vh,560px)] min-h-[300px]">
         <div className="min-w-0 flex-1">

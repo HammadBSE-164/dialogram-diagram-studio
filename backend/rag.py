@@ -53,7 +53,14 @@ def chat(messages, json_mode=False, temperature=0.2):
     if json_mode:
         body["response_format"] = {"type": "json_object"}
     r = httpx.post(f"{BASE_URL}/chat/completions", headers=_headers(), json=body, timeout=120)
-    r.raise_for_status()
+    if r.status_code >= 400:
+        try:
+            msg = r.json().get("error", {}).get("message") or r.text[:300]
+        except Exception:
+            msg = r.text[:300]
+        if r.status_code == 401 and "user not found" in msg.lower():
+            msg += " (Use a regular OpenRouter API key in OPENROUTER_API_KEY, not a Management key.)"
+        raise RuntimeError(f"OpenRouter {r.status_code}: {msg}")
     return r.json()["choices"][0]["message"]["content"]
 
 

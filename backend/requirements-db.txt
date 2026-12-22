@@ -1,0 +1,5 @@
+# Optional: only needed when connecting a real PostgreSQL database later.
+# Install with: pip install -r backend/requirements-db.txt
+SQLAlchemy>=2.0,<3
+alembic>=1.14
+psycopg[binary]>=3.2

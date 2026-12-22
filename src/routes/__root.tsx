@@ -4,15 +4,18 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
+  useNavigate,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { Toaster } from "sonner";
 import { ProjectProvider } from "@/components/ProjectContext";
+import { AuthProvider, useAuth } from "@/components/AuthContext";
 
 function NotFoundComponent() {
   return (
@@ -116,9 +119,32 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <ProjectProvider><Outlet /></ProjectProvider>
+      <AuthProvider>
+        <AuthGate>
+          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+          <ProjectProvider><Outlet /></ProjectProvider>
+        </AuthGate>
+      </AuthProvider>
       <Toaster theme="dark" position="bottom-right" />
     </QueryClientProvider>
   );
+}
+
+function AuthGate({ children }: { children: ReactNode }) {
+  const { status } = useAuth();
+  const pathname = useRouterState({ select: state => state.location.pathname });
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (status === "unauthenticated" && pathname !== "/login") {
+      navigate({ to: "/login", replace: true });
+    } else if (status === "authenticated" && pathname === "/login") {
+      navigate({ to: "/", replace: true });
+    }
+  }, [status, pathname, navigate]);
+
+  if (status === "loading" || (status === "unauthenticated" && pathname !== "/login")) {
+    return <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">Loading...</div>;
+  }
+  return <>{children}</>;
 }
