@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { LogoMark } from "@/components/Logo";
 import { useProject } from "@/components/ProjectContext";
 import { Button } from "@/components/ui/button";
+import { analyzeTranscript } from "@/lib/api";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -24,9 +25,10 @@ const RECENT_PROJECT = "Campus Food Delivery - Interview 2";
 
 function Landing() {
   const navigate = useNavigate();
-  const { setTranscript } = useProject();
+  const { setTranscript, setAnalysis } = useProject();
   const [text, setText] = useState("");
   const [query, setQuery] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const hasRecentProject = RECENT_PROJECT.toLowerCase().includes(query.toLowerCase());
 
   const startNewProject = () => {
@@ -34,14 +36,23 @@ function Landing() {
     setText("");
   };
 
-  const continueToWorkspace = (event: React.FormEvent<HTMLFormElement>) => {
+  const submitTranscript = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!text.trim()) {
       toast.error("Paste a conversation first");
       return;
     }
-    setTranscript(text.trim());
-    navigate({ to: "/app" });
+    setSubmitting(true);
+    try {
+      const analysis = await analyzeTranscript(text.trim(), "English", "Stories - Use Case");
+      setTranscript(text.trim());
+      setAnalysis(analysis);
+      navigate({ to: "/results" });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not analyze transcript");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const projectLink = (
@@ -60,7 +71,7 @@ function Landing() {
         </Link>
 
         <Button asChild className="mt-6 w-full justify-start gap-3">
-          <Link to="/app" onClick={startNewProject}><Plus className="h-4 w-4" />New project</Link>
+          <Link to="/" onClick={startNewProject}><Plus className="h-4 w-4" />New project</Link>
         </Button>
 
         <label className="mt-4 flex items-center gap-2 rounded-md border border-border px-3 py-2">
@@ -93,10 +104,6 @@ function Landing() {
             <LogoMark className="h-8 w-8" />
             <span className="font-serif text-xl font-semibold">Dialogram</span>
           </Link>
-          <div className="hidden lg:block" />
-          <Button asChild variant="outline" size="sm">
-            <Link to="/app" onClick={startNewProject}>Open workspace<ArrowRight className="ml-2 h-4 w-4" /></Link>
-          </Button>
         </header>
 
         <main className="relative flex flex-1 flex-col items-center px-5 pb-6">
@@ -108,7 +115,7 @@ function Landing() {
               </p>
             </div>
 
-            <form onSubmit={continueToWorkspace} className="rounded-lg border border-border bg-card p-3">
+            <form onSubmit={submitTranscript} className="rounded-lg border border-border bg-card p-3">
               <textarea
                 aria-label="Interview transcript"
                 value={text}
@@ -121,7 +128,7 @@ function Landing() {
                 <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                   <Workflow className="h-4 w-4" />Stories <span aria-hidden="true">·</span> Use-case <span aria-hidden="true">·</span> Class diagrams
                 </span>
-                <Button type="submit" size="icon" aria-label="Continue to workspace" className="shrink-0 rounded-full">
+                <Button type="submit" size="icon" disabled={submitting} aria-label="Analyze transcript" className="shrink-0 rounded-full">
                   <ArrowUp className="h-4 w-4" />
                 </Button>
               </div>
