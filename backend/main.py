@@ -127,6 +127,8 @@ def send_message(body: SendMessageRequest, user: dict = Depends(auth.get_current
     content = body.content.strip()
     if not content:
         raise HTTPException(400, "Message cannot be empty")
+    if not any(char.isalnum() for char in content):
+        raise HTTPException(400, "Message needs at least one word or number")
     chat = store.create_chat(user["id"]) if not body.chat_id else _owned_chat(body.chat_id, user["id"])
     user_message = store.add_message(chat["id"], user["id"], "user", content)
 

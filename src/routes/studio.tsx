@@ -9,6 +9,7 @@ import { DiagramPreview } from "@/components/DiagramPreview";
 import { DiagramEditor, downloadDiagram } from "@/components/DiagramEditor";
 import { ApiError, deleteChat, getChat, listChats, saveMessageDiagram, sendMessage, type Chat, type ChatMessage } from "@/lib/api";
 import type { DiagramData, DiagramKind } from "@/lib/diagram-data";
+import { hasMeaningfulText } from "@/lib/message-validation";
 
 export const Route = createFileRoute("/studio")({
   head: () => ({
@@ -38,6 +39,7 @@ function ChatHome() {
   const [query, setQuery] = useState("");
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
+  const [pendingMessage, setPendingMessage] = useState<string | null>(null);
   const [loadingChat, setLoadingChat] = useState(false);
   const [mobileSidebar, setMobileSidebar] = useState(false);
   const [editor, setEditor] = useState<{ kind: DiagramKind; messageId: string; data: DiagramData } | null>(null);
@@ -92,6 +94,7 @@ function ChatHome() {
     setActiveChat(null);
     setMessages([]);
     setText("");
+    setPendingMessage(null);
     setMobileSidebar(false);
     navigate({ to: "/studio", search: {} });
     textareaRef.current?.focus();
@@ -105,7 +108,12 @@ function ChatHome() {
   const sendContent = async (content: string) => {
     const trimmed = content.trim();
     if (!trimmed || sending) return;
+    if (!hasMeaningfulText(trimmed)) {
+      toast.error("Add a few words so Dialogram knows what to map.");
+      return;
+    }
     setSending(true);
+    setPendingMessage(trimmed);
     setText("");
     try {
       const result = await sendMessage(activeChatId ?? null, trimmed);
@@ -134,6 +142,7 @@ function ChatHome() {
       toast.error(error instanceof Error ? error.message : "Could not send message");
     } finally {
       setSending(false);
+      setPendingMessage(null);
     }
   };
 
@@ -233,9 +242,9 @@ function ChatHome() {
         </header>
 
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          {activeChatId && loadingChat && messages.length === 0 ? (
+          {activeChatId && loadingChat && messages.length === 0 && !pendingMessage ? (
             <div className="flex min-h-0 flex-1 items-center justify-center text-sm text-muted-foreground">Loading chat...</div>
-          ) : messages.length === 0 ? (
+          ) : messages.length === 0 && !pendingMessage ? (
             <section className="flex min-h-0 flex-1 flex-col overflow-auto px-5 pb-8 text-center">
               <div className="m-auto flex w-full max-w-2xl flex-col items-center">
                 <h1 className="font-serif text-3xl font-semibold leading-tight sm:text-4xl">What would you like to map today?</h1>
@@ -266,7 +275,29 @@ function ChatHome() {
                   } : undefined}
                   onEditDiagram={(kind, data) => setEditor({ kind, messageId: message.id, data })}
                 />)}
-                {sending && <div className="flex items-center gap-3 text-xs text-muted-foreground"><LogoMark className="h-7 w-7" />Thinking...</div>}
+                {pendingMessage && (
+                  <div className="flex flex-col gap-5" role="status" aria-live="polite">
+                    <div className="ml-auto min-w-0 max-w-[85%] break-words rounded-lg border border-primary/40 bg-accent px-4 py-3 text-sm leading-6 whitespace-pre-wrap">{pendingMessage}</div>
+                    <div className="flex items-start gap-3">
+                      <LogoMark className="mt-0.5 h-8 w-8 shrink-0 text-primary" />
+                      <div className="min-w-0 flex-1 rounded-lg border border-border bg-card px-4 py-3">
+                        <div className="flex items-center gap-2 text-xs font-medium">
+                          Dialogram is thinking
+                          <span className="flex items-center gap-1">
+                            {[0, 150, 300].map(delay => (
+                              <span key={delay} className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary" style={{ animationDelay: `${delay}ms` }} />
+                            ))}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-[11px] text-muted-foreground">Drafting user stories and UML diagrams...</p>
+                        <div className="mt-3 space-y-2" aria-hidden>
+                          <div className="h-2 w-3/4 animate-pulse rounded bg-muted" />
+                          <div className="h-2 w-1/2 animate-pulse rounded bg-muted" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}
