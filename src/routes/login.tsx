@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowRight, LockKeyhole, Mail, UserRound } from "lucide-react";
 import { LogoMark } from "@/components/Logo";
@@ -20,7 +20,7 @@ function Login() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (status === "authenticated") navigate({ to: "/", replace: true });
+    if (status === "authenticated") navigate({ to: "/studio", replace: true });
   }, [status, navigate]);
 
   const submit = async (event: React.FormEvent) => {
@@ -30,7 +30,7 @@ function Login() {
     try {
       if (mode === "login") await login(email, password);
       else await signup(email, password, displayName);
-      navigate({ to: "/", replace: true });
+      navigate({ to: "/studio", replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not sign in");
     } finally {
@@ -95,9 +95,9 @@ function Login() {
 
 function LinkBrand() {
   return (
-    <div className="flex items-center gap-3">
+    <Link to="/" className="flex items-center gap-3" aria-label="Dialogram home">
       <LogoMark className="h-8 w-8" />
       <span className="font-serif text-xl font-semibold">Dialogram</span>
-    </div>
+    </Link>
   );
 }

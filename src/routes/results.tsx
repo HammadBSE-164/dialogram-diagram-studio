@@ -35,8 +35,8 @@ function Results() {
     : 'Campus Food Delivery - Interview 2';
   return <div className="results-layout flex min-h-screen bg-background text-foreground">
     <aside className="results-sidebar flex w-72 shrink-0 flex-col border-r border-sidebar-border bg-sidebar p-4">
-      <Link to="/" className="flex items-center gap-3 px-1 py-1.5"><LogoMark className="h-8 w-8" /><span className="font-serif text-xl font-semibold">Dialogram</span></Link>
-      <Button asChild className="mt-6 w-full justify-start gap-3"><Link to="/"><Plus className="h-4 w-4" />New project</Link></Button>
+      <Link to="/studio" className="flex items-center gap-3 px-1 py-1.5"><LogoMark className="h-8 w-8" /><span className="font-serif text-xl font-semibold">Dialogram</span></Link>
+      <Button asChild className="mt-6 w-full justify-start gap-3"><Link to="/studio"><Plus className="h-4 w-4" />New project</Link></Button>
       <label className="mt-4 flex items-center gap-2 rounded-md border border-border px-3 py-2"><Search className="h-4 w-4 shrink-0 text-muted-foreground" /><input aria-label="Search projects" placeholder="Search projects..." value={query} onChange={e => setQuery(e.target.value)} className="min-w-0 w-full bg-transparent text-xs outline-none placeholder:text-muted-foreground" /></label>
       <p className="mb-2 mt-7 px-3 text-xs font-medium text-muted-foreground">Today</p>
       {'campus food delivery interview 2'.includes(query.toLowerCase()) && <Button variant="ghost" className="h-auto w-full justify-start gap-3 px-3 py-2.5 text-left text-sm hover:bg-accent" onClick={() => setView(null)}><FileText className="h-4 w-4 shrink-0 text-primary" /><span className="min-w-0 truncate">Campus Food Delivery - Interview 2</span></Button>}
@@ -46,7 +46,7 @@ function Results() {
       </div>
     </aside>
     <main className="min-w-0 flex-1">
-      <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b border-border bg-background px-4 text-xs font-medium lg:px-8"><Button asChild variant="ghost" size="icon"><Link to="/" aria-label="Back to transcript"><ArrowLeft /></Link></Button><span className="min-w-0 truncate" title={headerTitle}>{headerTitle}</span></header>
+      <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b border-border bg-background px-4 text-xs font-medium lg:px-8"><Button asChild variant="ghost" size="icon"><Link to="/studio" aria-label="Back to transcript"><ArrowLeft /></Link></Button><span className="min-w-0 truncate" title={headerTitle}>{headerTitle}</span></header>
       <div className="results-content mx-auto max-w-[900px] px-5 py-5 lg:px-8">
         <Button variant="outline" size="sm" className="rounded-full text-[10px] text-muted-foreground" onClick={() => setView('transcript')}><FileText />Campus Food Delivery Interview<span className="hidden font-mono sm:inline">{transcript ? transcript.split(/[.!?]+/).filter(s => s.trim()).length : 47} sentences · 6 min</span><span className="ml-3 underline">View</span></Button>
         <div className="relative mt-3"><Bot className="results-bot absolute -left-11 top-1 h-8 w-8 rounded-full border border-border p-1.5 text-muted-foreground" /><h1 className="font-serif text-xl font-semibold leading-snug">{analysis?.summary || "I found 6 people and 12 things your system needs to do."}<br />Here's the overview.</h1></div>
@@ -66,7 +66,7 @@ function Results() {
           <div className="mt-1 flex justify-end gap-2"><Button variant="ghost" size="sm" className="h-6 px-2 text-[10px] text-primary" onClick={() => setEditor(kind)}><Pencil />Edit diagram</Button><Button variant="outline" size="sm" className="h-6 border-primary/50 px-2 text-[10px] text-primary" onClick={() => setView(kind)}>Open diagram</Button></div>
         </section>)}
         <form className="mt-7 flex items-center gap-3 rounded-lg border border-border bg-card p-2" onSubmit={e => { e.preventDefault(); if (!message.trim()) return; setStories(s => [...s.slice(0, -1), message.trim()]); setMessage(''); setExpanded(true); toast.success('Last user story updated'); }}>
-          <Button asChild size="icon" className="h-8 w-8 rounded-full"><Link to="/" aria-label="Attach another transcript"><Paperclip /></Link></Button><input aria-label="Update last user story" value={message} onChange={e => setMessage(e.target.value)} className="min-w-0 flex-1 bg-transparent text-sm outline-none" /><Button type="button" size="icon" variant="outline" className="h-8 w-8 rounded-full text-primary" aria-label="Voice input" onClick={() => toast('Voice input is not connected in this UI prototype')}><Mic /></Button><Button type="submit" size="icon" className="h-8 w-8 rounded-full" aria-label="Apply story update"><ArrowRight /></Button>
+          <Button asChild size="icon" className="h-8 w-8 rounded-full"><Link to="/studio" aria-label="Attach another transcript"><Paperclip /></Link></Button><input aria-label="Update last user story" value={message} onChange={e => setMessage(e.target.value)} className="min-w-0 flex-1 bg-transparent text-sm outline-none" /><Button type="button" size="icon" variant="outline" className="h-8 w-8 rounded-full text-primary" aria-label="Voice input" onClick={() => toast('Voice input is not connected in this UI prototype')}><Mic /></Button><Button type="submit" size="icon" className="h-8 w-8 rounded-full" aria-label="Apply story update"><ArrowRight /></Button>
         </form>
         <p className="mt-3 text-center text-[10px] text-muted-foreground">Sample interview results · Changes are kept while this page is open.</p>
       </div>

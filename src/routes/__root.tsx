@@ -79,8 +79,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Dialogram" },
-      { name: "description", content: "Turn client interviews into user stories and UML diagrams." },
+      { title: "Dialogram — Talk it through. We'll draw the system." },
+      { name: "description", content: "Turn client interviews into user stories, use-case diagrams, and class diagrams with Dialogram." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -134,16 +134,18 @@ function AuthGate({ children }: { children: ReactNode }) {
   const { status } = useAuth();
   const pathname = useRouterState({ select: state => state.location.pathname });
   const navigate = useNavigate();
+  const isPublic = pathname === "/" || pathname === "/login";
 
   useEffect(() => {
-    if (status === "unauthenticated" && pathname !== "/login") {
+    if (status === "loading") return;
+    if (status === "unauthenticated" && !isPublic) {
       navigate({ to: "/login", replace: true });
     } else if (status === "authenticated" && pathname === "/login") {
-      navigate({ to: "/", replace: true });
+      navigate({ to: "/studio", replace: true });
     }
-  }, [status, pathname, navigate]);
+  }, [status, pathname, isPublic, navigate]);
 
-  if (status === "loading" || (status === "unauthenticated" && pathname !== "/login")) {
+  if (status === "unauthenticated" && !isPublic) {
     return <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">Loading...</div>;
   }
   return <>{children}</>;

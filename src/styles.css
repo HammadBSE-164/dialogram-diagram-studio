@@ -141,3 +141,122 @@
     font-family: var(--font-sans);
   }
 }
+
+/* --------------------------------------------------------------------------
+ * Marketing home page — atmosphere & motion
+ * -------------------------------------------------------------------------- */
+@keyframes landing-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes landing-float-slow {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-16px) rotate(1.5deg); }
+}
+@keyframes landing-pulse-soft {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+@keyframes landing-shimmer {
+  from { transform: translateX(-140%) skewX(-20deg); }
+  to { transform: translateX(240%) skewX(-20deg); }
+}
+@keyframes landing-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes landing-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes landing-dash {
+  to { stroke-dashoffset: -32; }
+}
+
+.landing-gradient-text {
+  background-image: linear-gradient(110deg, oklch(0.97 0.02 95) 5%, var(--primary) 55%, oklch(0.78 0.13 205) 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html { scroll-behavior: smooth; }
+.hero-diagram .diagram-preview svg { max-height: 300px; }
+
+.landing-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklch, var(--foreground) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklch, var(--foreground) 6%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 30%, black 20%, transparent 100%);
+}
+
+.landing-dots {
+  background-image: radial-gradient(color-mix(in oklch, var(--primary) 28%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.landing-card {
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    linear-gradient(140deg, color-mix(in oklch, var(--primary) 30%, transparent), var(--border) 55%) border-box;
+  border: 1px solid transparent;
+}
+
+.landing-card:hover {
+  background:
+    linear-gradient(color-mix(in oklch, var(--card) 96%, var(--primary)), color-mix(in oklch, var(--card) 96%, var(--primary))) padding-box,
+    linear-gradient(140deg, color-mix(in oklch, var(--primary) 70%, transparent), var(--border) 65%) border-box;
+}
+
+.landing-btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+.landing-btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, color-mix(in oklch, white 30%, transparent), transparent);
+  opacity: 0;
+  transform: translateX(-140%) skewX(-20deg);
+  pointer-events: none;
+}
+.landing-btn-shine:hover::after {
+  opacity: 1;
+  animation: landing-shimmer 0.8s ease-out;
+}
+
+.landing-reveal {
+  opacity: 0;
+  transform: translateY(28px) scale(0.985);
+  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+.landing-reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.landing-float { animation: landing-float 6s ease-in-out infinite; }
+.landing-float-slow { animation: landing-float-slow 9s ease-in-out infinite; }
+.landing-pulse-soft { animation: landing-pulse-soft 2.6s ease-in-out infinite; }
+.landing-rise { animation: landing-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.landing-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: landing-marquee 34s linear infinite;
+}
+.landing-marquee:hover .landing-marquee-track { animation-play-state: paused; }
+.landing-flow-line { stroke-dasharray: 6 6; animation: landing-dash 1.6s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .landing-reveal { opacity: 1; transform: none; transition: none; }
+  .landing-float, .landing-float-slow, .landing-pulse-soft, .landing-rise,
+  .landing-marquee-track, .landing-flow-line, .landing-btn-shine::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
