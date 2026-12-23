@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { LogoMark } from "@/components/Logo";
 import { useAuth } from "@/components/AuthContext";
 import { useScrolled } from "./scroll-hooks";
+import { StudioLink } from "./StudioLink";
 
 const NAV_LINKS = [
   { label: "Features", href: "#features" },
@@ -69,13 +70,10 @@ export function LandingNavbar() {
               Sign in
             </Link>
           )}
-          <Link
-            to="/studio"
-            className="landing-btn-shine group inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground shadow-[0_8px_24px_color-mix(in_oklch,var(--primary)_35%,transparent)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_color-mix(in_oklch,var(--primary)_50%,transparent)]"
-          >
+          <StudioLink className="landing-btn-shine group inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground shadow-[0_8px_24px_color-mix(in_oklch,var(--primary)_35%,transparent)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_color-mix(in_oklch,var(--primary)_50%,transparent)]">
             {authenticated ? "Open studio" : "Start mapping"}
             <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </Link>
+          </StudioLink>
         </div>
 
         <button
@@ -115,14 +113,13 @@ export function LandingNavbar() {
                 Sign in
               </Link>
             )}
-            <Link
-              to="/studio"
+            <StudioLink
               onClick={() => setMenuOpen(false)}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-sm font-medium text-primary-foreground"
             >
               {authenticated ? "Open studio" : "Start mapping"}
               <ArrowUpRight className="h-4 w-4" />
-            </Link>
+            </StudioLink>
           </div>
         </nav>
       </div>

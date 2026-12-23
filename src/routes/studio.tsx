@@ -7,7 +7,7 @@ import { useAuth } from "@/components/AuthContext";
 import { Button } from "@/components/ui/button";
 import { DiagramPreview } from "@/components/DiagramPreview";
 import { DiagramEditor, downloadDiagram } from "@/components/DiagramEditor";
-import { ApiError, deleteChat, getChat, listChats, logout, saveMessageDiagram, sendMessage, type Chat, type ChatMessage } from "@/lib/api";
+import { ApiError, deleteChat, getChat, listChats, saveMessageDiagram, sendMessage, type Chat, type ChatMessage } from "@/lib/api";
 import type { DiagramData, DiagramKind } from "@/lib/diagram-data";
 
 export const Route = createFileRoute("/studio")({
@@ -137,6 +137,13 @@ function ChatHome() {
     }
   };
 
+  const signOut = async () => {
+    // Leave the protected route first so AuthGate doesn't bounce to /login,
+    // then revoke the backend session and clear the local auth state.
+    navigate({ to: "/", replace: true });
+    await clearAuth();
+  };
+
   const removeChat = async (chatId: string) => {
     try {
       await deleteChat(chatId);
@@ -200,7 +207,7 @@ function ChatHome() {
       </div>
       <div className="mt-auto shrink-0 border-t border-border pt-4">
         <p className="truncate px-3 text-xs text-muted-foreground">{user?.display_name || user?.email}</p>
-        <Button variant="ghost" className="mt-2 h-auto w-full justify-start gap-3 px-3 py-2 text-sm" onClick={logout}>
+        <Button variant="ghost" className="mt-2 h-auto w-full justify-start gap-3 px-3 py-2 text-sm" onClick={signOut}>
           <LogOut className="h-4 w-4" />Sign out
         </Button>
       </div>

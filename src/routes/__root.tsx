@@ -131,22 +131,28 @@ function RootComponent() {
 }
 
 function AuthGate({ children }: { children: ReactNode }) {
-  const { status } = useAuth();
+  const { status, checkSession } = useAuth();
   const pathname = useRouterState({ select: state => state.location.pathname });
   const navigate = useNavigate();
   const isPublic = pathname === "/" || pathname === "/login";
 
   useEffect(() => {
-    if (status === "loading") return;
-    if (status === "unauthenticated" && !isPublic) {
-      navigate({ to: "/login", replace: true });
-    } else if (status === "authenticated" && pathname === "/login") {
+    if (status === "authenticated" && pathname === "/login") {
       navigate({ to: "/studio", replace: true });
+      return;
     }
-  }, [status, pathname, isPublic, navigate]);
+    if (isPublic) return;
+    let active = true;
+    checkSession().then(authorized => {
+      if (active && !authorized) navigate({ to: "/login", replace: true });
+    });
+    return () => {
+      active = false;
+    };
+  }, [status, pathname, isPublic, checkSession, navigate]);
 
-  if (status === "unauthenticated" && !isPublic) {
-    return <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">Loading...</div>;
+  if (!isPublic && status !== "authenticated") {
+    return <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">Checking your session...</div>;
   }
   return <>{children}</>;
 }

@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import { useAuth } from "@/components/AuthContext";
 import { Reveal } from "./Reveal";
+import { StudioLink } from "./StudioLink";
 
 export function CtaSection() {
   const { status } = useAuth();
@@ -32,13 +33,10 @@ export function CtaSection() {
                 UML — ready to edit, share, and export.
               </p>
               <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <Link
-                  to="/studio"
-                  className="landing-btn-shine group inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-8 text-sm font-semibold text-primary-foreground shadow-[0_12px_34px_color-mix(in_oklch,var(--primary)_45%,transparent)] transition-all duration-300 hover:-translate-y-0.5 sm:w-auto"
-                >
+                <StudioLink className="landing-btn-shine group inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-8 text-sm font-semibold text-primary-foreground shadow-[0_12px_34px_color-mix(in_oklch,var(--primary)_45%,transparent)] transition-all duration-300 hover:-translate-y-0.5 sm:w-auto">
                   {authenticated ? "Open your studio" : "Start mapping free"}
                   <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </Link>
+                </StudioLink>
                 {!authenticated && (
                   <Link
                     to="/login"

@@ -1,10 +1,18 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { ApiError, getMe, login as loginApi, logout as logoutApi, refreshSession, signup as signupApi, type User } from "@/lib/api";
+import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
+import {
+  getMe,
+  login as loginApi,
+  logout as logoutApi,
+  signup as signupApi,
+  type User,
+} from "@/lib/api";
 
 type AuthStatus = "loading" | "authenticated" | "unauthenticated";
 type AuthState = {
   user: User | null;
   status: AuthStatus;
+  /** Checks the session only when a protected area is entered — never on the public home page. */
+  checkSession: () => Promise<boolean>;
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, password: string, displayName?: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -14,57 +22,70 @@ const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [status, setStatus] = useState<AuthStatus>("loading");
+  const [status, setStatus] = useState<AuthStatus>("unauthenticated");
+  const statusRef = useRef<AuthStatus>("unauthenticated");
+  const checkedRef = useRef(false);
+  const inFlightRef = useRef<Promise<boolean> | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      try {
-        const { user: current } = await getMe();
-        if (active) {
-          setUser(current);
-          setStatus("authenticated");
-        }
-      } catch (error) {
-        if (error instanceof ApiError && error.status === 401) {
-          try {
-            const { user: refreshed } = await refreshSession();
-            if (active) {
-              setUser(refreshed);
-              setStatus("authenticated");
-            }
-          } catch {
-            if (active) setStatus("unauthenticated");
-          }
-        } else if (active) {
-          setStatus("unauthenticated");
-        }
-      }
-    })();
-    return () => {
-      active = false;
-    };
+  const update = useCallback((nextUser: User | null, nextStatus: AuthStatus) => {
+    statusRef.current = nextStatus;
+    setUser(nextUser);
+    setStatus(nextStatus);
   }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const { user: signedIn } = await loginApi(email, password);
-    setUser(signedIn);
-    setStatus("authenticated");
-  }, []);
+  const checkSession = useCallback((): Promise<boolean> => {
+    if (checkedRef.current && statusRef.current === "authenticated") return Promise.resolve(true);
+    if (inFlightRef.current) return inFlightRef.current;
+    checkedRef.current = true;
+    update(null, "loading");
 
-  const signup = useCallback(async (email: string, password: string, displayName = "") => {
-    const { user: created } = await signupApi(email, password, displayName);
-    setUser(created);
-    setStatus("authenticated");
-  }, []);
+    // apiFetch already attempts a refresh-token rotation on 401 before failing.
+    const promise = getMe()
+      .then(({ user: current }) => {
+        update(current, "authenticated");
+        return true;
+      })
+      .catch(() => {
+        update(null, "unauthenticated");
+        return false;
+      })
+      .finally(() => {
+        inFlightRef.current = null;
+      });
+
+    inFlightRef.current = promise;
+    return promise;
+  }, [update]);
+
+  const login = useCallback(
+    async (email: string, password: string) => {
+      const { user: signedIn } = await loginApi(email, password);
+      checkedRef.current = true;
+      update(signedIn, "authenticated");
+    },
+    [update],
+  );
+
+  const signup = useCallback(
+    async (email: string, password: string, displayName = "") => {
+      const { user: created } = await signupApi(email, password, displayName);
+      checkedRef.current = true;
+      update(created, "authenticated");
+    },
+    [update],
+  );
 
   const logout = useCallback(async () => {
     await logoutApi().catch(() => null);
-    setUser(null);
-    setStatus("unauthenticated");
-  }, []);
+    checkedRef.current = false;
+    update(null, "unauthenticated");
+  }, [update]);
 
-  return <AuthContext.Provider value={{ user, status, login, signup, logout }}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={{ user, status, checkSession, login, signup, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {

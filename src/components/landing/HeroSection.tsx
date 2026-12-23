@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -15,6 +14,7 @@ import { useState } from "react";
 import { DiagramPreview } from "@/components/DiagramPreview";
 import { sampleDiagrams, sampleStories, type DiagramKind } from "@/lib/diagram-data";
 import { Reveal } from "./Reveal";
+import { StudioLink } from "./StudioLink";
 
 const HERO_CHIPS = [
   { icon: MessageSquareText, label: "Interview → stories" },
@@ -65,14 +65,11 @@ export function HeroSection() {
 
           <Reveal delay={260}>
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link
-                to="/studio"
-                className="landing-btn-shine group inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-7 text-sm font-semibold text-primary-foreground shadow-[0_12px_32px_color-mix(in_oklch,var(--primary)_40%,transparent)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_color-mix(in_oklch,var(--primary)_55%,transparent)] sm:w-auto"
-              >
+              <StudioLink className="landing-btn-shine group inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-7 text-sm font-semibold text-primary-foreground shadow-[0_12px_32px_color-mix(in_oklch,var(--primary)_40%,transparent)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_color-mix(in_oklch,var(--primary)_55%,transparent)] sm:w-auto">
                 <Sparkles className="h-4 w-4" />
                 Start mapping free
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </Link>
+              </StudioLink>
               <a
                 href="#how-it-works"
                 className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border bg-card/60 px-7 text-sm font-medium text-foreground backdrop-blur transition-all duration-300 hover:border-primary/50 hover:bg-accent sm:w-auto"

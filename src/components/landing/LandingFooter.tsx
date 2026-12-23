@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUp, ArrowUpRight, Mail } from "lucide-react";
 import { LogoMark } from "@/components/Logo";
+import { StudioLink } from "./StudioLink";
 
 const FOOTER_COLUMNS = [
   {
@@ -76,12 +77,18 @@ export function LandingFooter() {
                   {column.links.map((link) => (
                     <li key={link.label}>
                       {"to" in link ? (
-                        <Link
-                          to={link.to}
-                          className="text-sm text-muted-foreground transition-colors hover:text-primary"
-                        >
-                          {link.label}
-                        </Link>
+                        link.to === "/studio" ? (
+                          <StudioLink className="text-sm text-muted-foreground transition-colors hover:text-primary">
+                            {link.label}
+                          </StudioLink>
+                        ) : (
+                          <Link
+                            to={link.to}
+                            className="text-sm text-muted-foreground transition-colors hover:text-primary"
+                          >
+                            {link.label}
+                          </Link>
+                        )
                       ) : (
                         <a
                           href={link.href}
